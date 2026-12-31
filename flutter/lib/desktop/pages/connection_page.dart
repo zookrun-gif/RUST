@@ -189,7 +189,9 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget {
-  const ConnectionPage({Key? key}) : super(key: key);
+  const ConnectionPage({Key? key, this.identityPane}) : super(key: key);
+
+  final Widget? identityPane;
 
   @override
   State<ConnectionPage> createState() => _ConnectionPageState();
@@ -304,6 +306,47 @@ class _ConnectionPageState extends State<ConnectionPage>
   @override
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
+    final idCard = _buildRemoteIDTextField(context);
+    if (widget.identityPane != null) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!isOutgoingOnly) ...[
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 320),
+                        child: SingleChildScrollView(
+                          child: widget.identityPane!,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                  ],
+                  Expanded(child: idCard),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 8, 16, 0),
+              child: PeerTabPage(),
+            ),
+          ),
+          if (!isOutgoingOnly) OnlineStatusWidget(),
+        ],
+      );
+    }
     return Column(
       children: [
         Expanded(
@@ -311,7 +354,7 @@ class _ConnectionPageState extends State<ConnectionPage>
           children: [
             Row(
               children: [
-                Flexible(child: _buildRemoteIDTextField(context)),
+                Flexible(child: idCard),
               ],
             ).marginOnly(top: 22),
             SizedBox(height: 12),
@@ -366,7 +409,8 @@ class _ConnectionPageState extends State<ConnectionPage>
       entries: [
         action('Connect'),
         action('Transfer file', isFileTransfer: true),
-        if (!isViewCameraMenuHidden()) action('View camera', isViewCamera: true),
+        if (!isViewCameraMenuHidden())
+          action('View camera', isViewCamera: true),
         if (!isTerminalMenuHidden())
           action('${translate('Terminal')} (beta)', isTerminal: true),
         if (isDesktop && !isTcpTunnelingMenuHidden())
@@ -379,13 +423,10 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
     var w = Container(
-      width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.all(Radius.circular(MyTheme.radiusLg)),
-          border: Border.all(
-              color: MyTheme.color(context).border ?? MyTheme.border)),
+          borderRadius: const BorderRadius.all(Radius.circular(20))),
       child: Ink(
         child: Column(
           children: [
@@ -556,7 +597,7 @@ class _ConnectionPageState extends State<ConnectionPage>
               padding: const EdgeInsets.only(top: 13.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 SizedBox(
-                  height: 28.0,
+                  height: 40.0,
                   child: ElevatedButton(
                     onPressed: () {
                       onConnect();
@@ -566,8 +607,8 @@ class _ConnectionPageState extends State<ConnectionPage>
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  height: 28.0,
-                  width: 28.0,
+                  height: 40.0,
+                  width: 40.0,
                   decoration: BoxDecoration(
                     border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(8),
@@ -612,14 +653,15 @@ class _ConnectionPageState extends State<ConnectionPage>
                                     // `connect` routes this through the
                                     // desktop path only; the peer card gates
                                     // it the same way.
-                                    if (isDesktop && !isTcpTunnelingMenuHidden())
+                                    if (isDesktop &&
+                                        !isTcpTunnelingMenuHidden())
                                       (
                                         'TCP tunneling',
                                         () => onConnect(isTcpTunneling: true)
                                       ),
                                   ]
-                                      .map<MenuEntryBase<String>>(
-                                          (e) => MenuEntryButton<String>(
+                                      .map<MenuEntryBase<String>>((e) =>
+                                          MenuEntryButton<String>(
                                             childBuilder: (TextStyle? style) =>
                                                 Text(
                                               translate(e.$1),
@@ -664,7 +706,8 @@ class _ConnectionPageState extends State<ConnectionPage>
         ),
       ),
     );
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 600), child: w);
+    return widget.identityPane == null
+        ? Container(constraints: const BoxConstraints(maxWidth: 600), child: w)
+        : w;
   }
 }

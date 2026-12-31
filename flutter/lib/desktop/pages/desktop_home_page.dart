@@ -60,14 +60,58 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    if (isIncomingOnly) {
+      return _buildBlock(child: buildLeftPane(context));
+    }
     return _buildBlock(
-        child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
-        if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
-      ],
+        child: ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 12, 28, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  translate('Your Desktop'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  translate(bind.isOutgoingOnly()
+                      ? 'Your Desktop'
+                      : 'Control Remote Desktop'),
+                  style: const TextStyle(
+                    fontSize: 32,
+                    height: 1.15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  translate(bind.isOutgoingOnly()
+                      ? 'outgoing_only_desk_tip'
+                      : 'desk_tip'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ConnectionPage(
+                identityPane:
+                    bind.isOutgoingOnly() ? null : buildIdentityPane(context)),
+          ),
+        ],
+      ),
     ));
   }
 
@@ -180,6 +224,33 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  Widget buildIdentityPane(BuildContext context) {
+    final isOutgoingOnly = bind.isOutgoingOnly();
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isOutgoingOnly) buildPresetPasswordWarning(),
+          if (bind.isCustomClient())
+            Align(alignment: Alignment.centerLeft, child: loadPowered(context)),
+          if (!isOutgoingOnly) buildIDBoard(context),
+          if (!isOutgoingOnly) buildPasswordBoard(context),
+          FutureBuilder<Widget>(
+            future: Future.value(
+                Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
+            builder: (_, data) {
+              if (data.hasData) {
+                return data.data!;
+              }
+              return const Offstage();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   buildRightPane(BuildContext context) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -190,13 +261,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildIDBoard(BuildContext context) {
     final model = gFFI.serverModel;
     return Container(
-      margin: const EdgeInsets.only(left: 12, right: 12, top: 4),
-      padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
-      height: 64,
+      margin: EdgeInsets.only(
+          left: bind.isIncomingOnly() ? 12 : 0,
+          right: bind.isIncomingOnly() ? 12 : 0,
+          bottom: 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(MyTheme.radius),
-        border: Border.all(color: MyTheme.color(context).border ?? MyTheme.border),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -228,25 +300,26 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       ],
                     ),
                   ),
-                  Flexible(
-                    child: GestureDetector(
-                      onDoubleTap: () {
-                        Clipboard.setData(
-                            ClipboardData(text: model.serverId.text));
-                        showToast(translate("Copied"));
-                      },
-                      child: TextFormField(
-                        controller: model.serverId,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
-                        ),
-                        style: TextStyle(
-                          fontSize: 22,
-                        ),
-                      ).workaroundFreezeLinuxMint(),
-                    ),
+                  GestureDetector(
+                    onDoubleTap: () {
+                      Clipboard.setData(
+                          ClipboardData(text: model.serverId.text));
+                      showToast(translate("Copied"));
+                    },
+                    child: TextFormField(
+                      controller: model.serverId,
+                      readOnly: true,
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.only(top: 4, bottom: 4),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.6,
+                      ),
+                    ).workaroundFreezeLinuxMint(),
                   )
                 ],
               ),
@@ -299,12 +372,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
     return Container(
-      margin: EdgeInsets.only(left: 12.0, right: 12, top: 10, bottom: 10),
-      padding: const EdgeInsets.fromLTRB(10, 8, 8, 6),
+      margin: EdgeInsets.only(
+          left: bind.isIncomingOnly() ? 12 : 0,
+          right: bind.isIncomingOnly() ? 12 : 0,
+          top: 4,
+          bottom: 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(MyTheme.radius),
-        border: Border.all(color: MyTheme.color(context).border ?? MyTheme.border),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -590,7 +666,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               exit(0);
             }
           },
-          child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+          child:
+              Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
         ),
       ).marginAll(14);
     }
@@ -791,7 +868,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
     bool isChattyMethod(String methodName) {
       switch (methodName) {
-        case kWindowBumpMouse: return true;
+        case kWindowBumpMouse:
+          return true;
       }
 
       return false;
@@ -832,16 +910,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         if (args is Map &&
             args['session_id'] is String &&
             args['grant_id'] is String) {
-          await McpServerManager.instance.onControlTakenOver(
-              args['session_id'], args['grant_id']);
+          await McpServerManager.instance
+              .onControlTakenOver(args['session_id'], args['grant_id']);
         } else {
           debugPrint(
               'Invalid MCP takeover arguments: expected session and grant IDs.');
         }
       } else if (call.method == kWindowBumpMouse) {
-        return RdPlatformChannel.instance.bumpMouse(
-          dx: call.arguments['dx'],
-          dy: call.arguments['dy']);
+        return RdPlatformChannel.instance
+            .bumpMouse(dx: call.arguments['dx'], dy: call.arguments['dy']);
       } else if (call.method == kWindowEventMoveTabToNewWindow) {
         final args = call.arguments.split(',');
         int? windowId;

@@ -168,10 +168,10 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   final Color? divider;
 
   static final light = ColorThemeExtension(
-    border: Color(0xFFE4E0D8),
-    border2: Color(0xFFC8C2B8),
-    border3: Color(0x331C1917),
-    highlight: Color(0xFFEAE6DF),
+    border: Color(0xFFC4C6D0),
+    border2: Color(0xFF74777F),
+    border3: Color(0x331C1B1D),
+    highlight: Color(0xFFDBE4F5),
     drag_indicator: Colors.grey[800],
     shadow: Colors.black,
     errorBannerBg: Color(0xFFFDEEEB),
@@ -249,22 +249,24 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFF3F1EC);
-  static const Color paper = Color(0xFFFBF9F6);
-  static const Color ink = Color(0xFF1C1917);
-  static const Color accent = Color(0xFF0B6BCB);
-  static const Color accent50 = Color(0x770B6BCB);
-  static const Color accent80 = Color(0xCC0B6BCB);
-  static const Color canvasColor = Color(0xFF1C1917);
-  static const Color border = Color(0xFFE4E0D8);
-  static const Color idColor = Color(0xFF0E7490);
-  static const Color darkGray = Color(0xFF8A847A);
-  static const Color cmIdColor = Color(0xFF21790B);
-  static const Color dark = Color(0xFF1C1917);
-  static const Color button = Color(0xFF0B6BCB);
-  static const Color hoverBorder = Color(0xFFC8C2B8);
-  static const double radius = 10;
-  static const double radiusLg = 14;
+  static const Color grayBg = Color(0xFFEEF1F7);
+  static const Color paper = Color(0xFFF7F8FC);
+  static const Color ink = Color(0xFF1C1B1D);
+  static const Color accent = Color(0xFF0B57D0);
+  static const Color accent50 = Color(0x770B57D0);
+  static const Color accent80 = Color(0xCC0B57D0);
+  static const Color canvasColor = Color(0xFF1C1B1D);
+  static const Color border = Color(0xFFC4C6D0);
+  static const Color idColor = Color(0xFF0B57D0);
+  static const Color darkGray = Color(0xFF44474E);
+  static const Color cmIdColor = Color(0xFF146C2E);
+  static const Color dark = Color(0xFF1C1B1D);
+  static const Color button = Color(0xFF0B57D0);
+  static const Color hoverBorder = Color(0xFF74777F);
+  static const Color primaryContainer = Color(0xFFC2D7FB);
+  static const Color secondaryContainer = Color(0xFFDBE4F5);
+  static const double radius = 12;
+  static const double radiusLg = 24;
 
   // ListTile
   static const ListTileThemeData listTileTheme = ListTileThemeData(
@@ -376,9 +378,9 @@ class MyTheme {
 
   static ThemeData lightTheme = ThemeData(
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
-    useMaterial3: false,
+    useMaterial3: true,
     brightness: Brightness.light,
-    hoverColor: Color(0xFFEAE6DF),
+    hoverColor: Color(0xFFDBE4F5),
     scaffoldBackgroundColor: paper,
     dialogBackgroundColor: paper,
     focusColor: accent.withOpacity(0.16),
@@ -451,17 +453,17 @@ class MyTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: grayBg,
-        foregroundColor: ink,
+        backgroundColor: Colors.transparent,
+        foregroundColor: accent,
         side: BorderSide(color: border),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     ),
@@ -474,11 +476,17 @@ class MyTheme {
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
         primary: accent,
+        onPrimary: Colors.white,
+        primaryContainer: primaryContainer,
+        onPrimaryContainer: Color(0xFF041E49),
         secondary: accent,
+        secondaryContainer: secondaryContainer,
+        onSecondaryContainer: Color(0xFF141C2B),
         background: grayBg,
         surface: paper,
-        onPrimary: Colors.white,
-        onSurface: ink),
+        onSurface: ink,
+        outline: Color(0xFF74777F),
+        outlineVariant: border),
     popupMenuTheme: PopupMenuThemeData(
         color: paper,
         elevation: 8,
@@ -494,7 +502,7 @@ class MyTheme {
     ],
   );
   static ThemeData darkTheme = ThemeData(
-    useMaterial3: false,
+    useMaterial3: true,
     brightness: Brightness.dark,
     hoverColor: Color(0xFF2A2825),
     scaffoldBackgroundColor: Color(0xFF141311),
@@ -2420,35 +2428,40 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
         Future.delayed(Duration.zero, () {
           rustDeskWinManager.newFileTransfer(id!,
               loginMethod: loginMethod,
-              password: password, forceRelay: forceRelay);
+              password: password,
+              forceRelay: forceRelay);
         });
         break;
       case UriLinkType.viewCamera:
         Future.delayed(Duration.zero, () {
           rustDeskWinManager.newViewCamera(id!,
               loginMethod: loginMethod,
-              password: password, forceRelay: forceRelay);
+              password: password,
+              forceRelay: forceRelay);
         });
         break;
       case UriLinkType.portForward:
         Future.delayed(Duration.zero, () {
           rustDeskWinManager.newPortForward(id!, false,
               loginMethod: loginMethod,
-              password: password, forceRelay: forceRelay);
+              password: password,
+              forceRelay: forceRelay);
         });
         break;
       case UriLinkType.rdp:
         Future.delayed(Duration.zero, () {
           rustDeskWinManager.newPortForward(id!, true,
               loginMethod: loginMethod,
-              password: password, forceRelay: forceRelay);
+              password: password,
+              forceRelay: forceRelay);
         });
         break;
       case UriLinkType.terminal:
         Future.delayed(Duration.zero, () {
           rustDeskWinManager.newTerminal(id!,
               loginMethod: loginMethod,
-              password: password, forceRelay: forceRelay);
+              password: password,
+              forceRelay: forceRelay);
         });
         break;
     }
@@ -2565,20 +2578,28 @@ List<String>? urlLinkToCmdArgs(Uri uri) {
     if (command == '--file-transfer') {
       connect(Get.context!, id,
           loginMethod: loginMethod,
-          isFileTransfer: true, forceRelay: forceRelay, password: password);
+          isFileTransfer: true,
+          forceRelay: forceRelay,
+          password: password);
     } else if (command == '--view-camera') {
       connect(Get.context!, id,
           loginMethod: loginMethod,
-          isViewCamera: true, forceRelay: forceRelay, password: password);
+          isViewCamera: true,
+          forceRelay: forceRelay,
+          password: password);
     } else if (command == '--terminal') {
       connect(Get.context!, id,
           loginMethod: loginMethod,
-          isTerminal: true, forceRelay: forceRelay, password: password);
+          isTerminal: true,
+          forceRelay: forceRelay,
+          password: password);
     } else if (command == '--terminal-admin') {
       setEnvTerminalAdmin();
       connect(Get.context!, id,
           loginMethod: loginMethod,
-          isTerminal: true, forceRelay: forceRelay, password: password);
+          isTerminal: true,
+          forceRelay: forceRelay,
+          password: password);
     } else {
       // Default to remote desktop for '--connect', '--play', or direct connection
       connect(Get.context!, id,

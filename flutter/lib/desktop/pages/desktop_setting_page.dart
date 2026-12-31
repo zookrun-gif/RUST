@@ -281,44 +281,65 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
       backgroundColor: Theme.of(context).colorScheme.background,
       body: _buildBlock(
         children: <Widget>[
-          SizedBox(
-            width: _kTabWidth,
-            child: ColoredBox(
-              color: Theme.of(context).colorScheme.background,
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _header(context),
-                  Flexible(child: _listView(tabs: _settingTabs())),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: _kTabWidth,
+                          child: _listView(tabs: _settingTabs()),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: PageView(
+                            controller: controller,
+                            physics: NeverScrollableScrollPhysics(),
+                            children: _children(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-          Expanded(
-            child: Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: PageView(
-                controller: controller,
-                physics: NeverScrollableScrollPhysics(),
-                children: _children(),
-              ),
-            ),
-          )
         ],
       ),
     );
   }
 
   Widget _header(BuildContext context) {
-    final settingsText = Text(
-      translate('Settings'),
-      textAlign: TextAlign.left,
-      style: TextStyle(
-        color: Theme.of(context).textTheme.titleLarge?.color,
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-      ),
-    );
+    final settingsText = Obx(() => Text(
+          translate(selectedTab.value == SettingsTabKey.general
+              ? 'General'
+              : selectedTab.value == SettingsTabKey.safety
+                  ? 'Security'
+                  : selectedTab.value == SettingsTabKey.network
+                      ? 'Network'
+                      : selectedTab.value == SettingsTabKey.display
+                          ? 'Display'
+                          : selectedTab.value == SettingsTabKey.account
+                              ? 'Account'
+                              : selectedTab.value == SettingsTabKey.printer
+                                  ? 'Printer'
+                                  : 'About'),
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            color: Theme.of(context).textTheme.titleLarge?.color,
+            fontSize: 32,
+            fontWeight: FontWeight.w500,
+            height: 1.15,
+          ),
+        ));
     return Row(
       children: [
         if (isWeb)
@@ -339,10 +360,10 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
             ),
           ).marginOnly(left: 20),
         if (!isWeb)
-          SizedBox(
-            height: 62,
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
             child: settingsText,
-          ).marginOnly(left: 20, top: 10),
+          ),
         const Spacer(),
       ],
     );
@@ -366,9 +387,9 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
           child: Material(
             color: selected
-                ? MyTheme.accent.withOpacity(0.10)
+                ? Theme.of(context).colorScheme.secondaryContainer
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(MyTheme.radius),
+            borderRadius: BorderRadius.circular(24),
             child: InkWell(
               borderRadius: BorderRadius.circular(MyTheme.radius),
               onTap: () {
@@ -384,13 +405,17 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
               child: Row(children: [
                 Icon(
                   selected ? tab.selected : tab.unselected,
-                  color: selected ? _accentColor : null,
+                  color: selected
+                      ? Theme.of(context).colorScheme.onSecondaryContainer
+                      : null,
                   size: 18,
-                ).marginOnly(left: 10, right: 8),
+                ).marginOnly(left: 12, right: 8),
                 Text(
                   translate(tab.label),
                   style: TextStyle(
-                      color: selected ? _accentColor : null,
+                      color: selected
+                          ? Theme.of(context).colorScheme.onSecondaryContainer
+                          : null,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                       fontSize: _kContentFontSize),
                 ),
@@ -542,7 +567,10 @@ class _GeneralState extends State<_General> {
     final incomingOnly = bind.isIncomingOnly();
     final outgoingOnly = bind.isOutgoingOnly();
     final showAutoUpdate = (isWindows && bind.mainIsInstalled()) ||
-    (isMacOS && bind.mainIsInstalled() && bind.mainIsInstalledDaemon(prompt: false) && !bind.isCustomClient());
+        (isMacOS &&
+            bind.mainIsInstalled() &&
+            bind.mainIsInstalledDaemon(prompt: false) &&
+            !bind.isCustomClient());
     final children = <Widget>[
       if (!isWeb && isWindows && !incomingOnly)
         _OptionCheckBox(
@@ -1190,15 +1218,16 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
               child: _OptionCheckBox(context, "Enable trusted devices",
                   kOptionEnableTrustedDevices,
                   optSetter: (key, value) async {
-                try {
-                  await mainSetBoolOption(key, value);
-                } catch (error) {
-                  showToast(error.toString());
-                }
-              },
-                  enabled: !locked, update: (v) {
-                setState(() {});
-              }),
+                    try {
+                      await mainSetBoolOption(key, value);
+                    } catch (error) {
+                      showToast(error.toString());
+                    }
+                  },
+                  enabled: !locked,
+                  update: (v) {
+                    setState(() {});
+                  }),
             ),
           ),
           if (mainGetBoolOptionSync(kOptionEnableTrustedDevices))
@@ -2774,8 +2803,6 @@ Widget _Card(
               color: Theme.of(context).cardColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(MyTheme.radiusLg),
-                side: BorderSide(
-                    color: MyTheme.color(context).border ?? MyTheme.border),
               ),
               child: Column(
                 children: [
@@ -2785,9 +2812,10 @@ Widget _Card(
                           child: Text(
                         translate(title),
                         textAlign: TextAlign.start,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: _kTitleFontSize,
                           fontWeight: FontWeight.w600,
+                          color: MyTheme.accent,
                         ),
                       )),
                       ...?title_suffix
