@@ -311,9 +311,9 @@ class _ConnectionPageState extends State<ConnectionPage>
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
+            padding: const EdgeInsets.fromLTRB(28, 12, 28, 4),
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(28),
@@ -322,14 +322,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!isOutgoingOnly) ...[
-                    Expanded(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 320),
-                        child: SingleChildScrollView(
-                          child: widget.identityPane!,
-                        ),
-                      ),
-                    ),
+                    Expanded(child: widget.identityPane!),
                     const SizedBox(width: 16),
                   ],
                   Expanded(child: idCard),

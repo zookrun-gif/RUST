@@ -265,7 +265,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           left: bind.isIncomingOnly() ? 12 : 0,
           right: bind.isIncomingOnly() ? 12 : 0,
           bottom: 8),
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: EdgeInsets.fromLTRB(16, bind.isIncomingOnly() ? 12 : 8, 12,
+          bind.isIncomingOnly() ? 12 : 8),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -377,7 +378,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           right: bind.isIncomingOnly() ? 12 : 0,
           top: 4,
           bottom: 8),
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+      padding: EdgeInsets.fromLTRB(16, bind.isIncomingOnly() ? 12 : 8, 12,
+          bind.isIncomingOnly() ? 10 : 8),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -685,6 +687,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         content != 'install_daemon_tip') {
       return const SizedBox();
     }
+    final compact = !bind.isIncomingOnly();
+    if (compact && marginTop == 20.0) {
+      marginTop = 8.0;
+    }
+    final cardPadding = compact ? 12.0 : 20.0;
+    final contentBottom = compact ? 10.0 : 20.0;
     void closeCard() async {
       if (closeOption != null) {
         await bind.mainSetLocalOption(key: closeOption, value: 'N');
@@ -715,7 +723,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   Color.fromARGB(255, 244, 114, 124),
                 ],
               )),
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(cardPadding),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,7 +748,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                 color: Colors.white,
                                 fontWeight: FontWeight.normal,
                                 fontSize: 13),
-                          ).marginOnly(bottom: 20)
+                          ).marginOnly(bottom: contentBottom)
                       ] +
                       (btnText.isNotEmpty
                           ? <Widget>[
