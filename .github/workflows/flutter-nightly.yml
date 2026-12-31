@@ -1,4 +1,5 @@
 name: Flutter Nightly Build
+# Register this workflow on the packaging repository.
 
 on:
   schedule:
