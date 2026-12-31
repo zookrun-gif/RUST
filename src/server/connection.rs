@@ -2368,6 +2368,7 @@ impl Connection<'_> {
         if !self.enroll_trusted_device(&mut res).await {
             return false;
         }
+        let login_ok = !matches!(res.union.as_ref(), Some(login_response::Union::Error(_)));
         let mut msg_out = Message::new();
         msg_out.set_login_response(res);
         self.send(msg_out).await;
@@ -2410,6 +2411,14 @@ impl Connection<'_> {
             if !wait_session_id_confirm {
                 self.try_sub_monitor_services();
             }
+        }
+        if should_auto_enter_privacy_on_connect(
+            self.is_authed_remote_conn(),
+            self.privacy_mode,
+            privacy_mode::is_privacy_mode_supported(),
+            login_ok,
+        ) {
+            self.turn_on_privacy(String::new()).await;
         }
         true
     }
@@ -7578,6 +7587,15 @@ fn ip_white_black_list_entries(option: &str) -> Vec<String> {
         .collect()
 }
 
+fn should_auto_enter_privacy_on_connect(
+    is_authed_remote: bool,
+    privacy_permission: bool,
+    privacy_supported: bool,
+    login_ok: bool,
+) -> bool {
+    is_authed_remote && privacy_permission && privacy_supported && login_ok
+}
+
 #[cfg(test)]
 mod test {
     #[allow(unused)]
@@ -8398,5 +8416,14 @@ mod test {
         // is all three fields, and either of those is someone else's screen to lock.
         assert!(!replaced_by(&conn(3, remote, key(8, "peer")), 2, &mine));
         assert!(!replaced_by(&conn(3, remote, key(7, "other")), 2, &mine));
+    }
+
+    #[test]
+    fn auto_privacy_starts_only_for_an_authorized_remote_login() {
+        assert!(should_auto_enter_privacy_on_connect(true, true, true, true));
+        assert!(!should_auto_enter_privacy_on_connect(false, true, true, true));
+        assert!(!should_auto_enter_privacy_on_connect(true, false, true, true));
+        assert!(!should_auto_enter_privacy_on_connect(true, true, false, true));
+        assert!(!should_auto_enter_privacy_on_connect(true, true, true, false));
     }
 }

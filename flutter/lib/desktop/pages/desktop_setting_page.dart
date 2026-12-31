@@ -29,17 +29,17 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
 
-const double _kTabWidth = 200;
-const double _kTabHeight = 42;
-const double _kCardFixedWidth = 540;
-const double _kCardLeftMargin = 15;
-const double _kContentHMargin = 15;
+const double _kTabWidth = 216;
+const double _kTabHeight = 40;
+const double _kCardFixedWidth = 560;
+const double _kCardLeftMargin = 20;
+const double _kContentHMargin = 16;
 const double _kContentHSubMargin = _kContentHMargin + 33;
 const double _kCheckBoxLeftMargin = 10;
 const double _kRadioLeftMargin = 10;
-const double _kListViewBottomMargin = 15;
-const double _kTitleFontSize = 20;
-const double _kContentFontSize = 15;
+const double _kListViewBottomMargin = 20;
+const double _kTitleFontSize = 16;
+const double _kContentFontSize = 14;
 const Color _accentColor = MyTheme.accent;
 const String _kSettingPageControllerTag = 'settingPageController';
 const String _kSettingPageTabKeyTag = 'settingPageTabKey';
@@ -283,14 +283,16 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
         children: <Widget>[
           SizedBox(
             width: _kTabWidth,
-            child: Column(
-              children: [
-                _header(context),
-                Flexible(child: _listView(tabs: _settingTabs())),
-              ],
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.background,
+              child: Column(
+                children: [
+                  _header(context),
+                  Flexible(child: _listView(tabs: _settingTabs())),
+                ],
+              ),
             ),
           ),
-          const VerticalDivider(width: 1),
           Expanded(
             child: Container(
               color: Theme.of(context).scaffoldBackgroundColor,
@@ -310,10 +312,11 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
     final settingsText = Text(
       translate('Settings'),
       textAlign: TextAlign.left,
-      style: const TextStyle(
-        color: _accentColor,
-        fontSize: _kTitleFontSize,
-        fontWeight: FontWeight.w400,
+      style: TextStyle(
+        color: Theme.of(context).textTheme.titleLarge?.color,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
       ),
     );
     return Row(
@@ -359,36 +362,41 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
       return SizedBox(
         width: _kTabWidth,
         height: _kTabHeight,
-        child: InkWell(
-          onTap: () {
-            if (selectedTab.value != tab.key) {
-              int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
-              if (index == -1) {
-                return;
-              }
-              controller.jumpToPage(index);
-            }
-            selectedTab.value = tab.key;
-          },
-          child: Row(children: [
-            Container(
-              width: 4,
-              height: _kTabHeight * 0.7,
-              color: selected ? _accentColor : null,
-            ),
-            Icon(
-              selected ? tab.selected : tab.unselected,
-              color: selected ? _accentColor : null,
-              size: 20,
-            ).marginOnly(left: 13, right: 10),
-            Text(
-              translate(tab.label),
-              style: TextStyle(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          child: Material(
+            color: selected
+                ? MyTheme.accent.withOpacity(0.10)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(MyTheme.radius),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(MyTheme.radius),
+              onTap: () {
+                if (selectedTab.value != tab.key) {
+                  int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
+                  if (index == -1) {
+                    return;
+                  }
+                  controller.jumpToPage(index);
+                }
+                selectedTab.value = tab.key;
+              },
+              child: Row(children: [
+                Icon(
+                  selected ? tab.selected : tab.unselected,
                   color: selected ? _accentColor : null,
-                  fontWeight: FontWeight.w400,
-                  fontSize: _kContentFontSize),
+                  size: 18,
+                ).marginOnly(left: 10, right: 8),
+                Text(
+                  translate(tab.label),
+                  style: TextStyle(
+                      color: selected ? _accentColor : null,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      fontSize: _kContentFontSize),
+                ),
+              ]),
             ),
-          ]),
+          ),
         ),
       );
     });
@@ -2760,27 +2768,37 @@ Widget _Card(
       Flexible(
         child: SizedBox(
           width: _kCardFixedWidth,
-          child: Card(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                        child: Text(
-                      translate(title),
-                      textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        fontSize: _kTitleFontSize,
-                      ),
-                    )),
-                    ...?title_suffix
-                  ],
-                ).marginOnly(left: _kContentHMargin, top: 10, bottom: 10),
-                ...children
-                    .map((e) => e.marginOnly(top: 4, right: _kContentHMargin)),
-              ],
-            ).marginOnly(bottom: 10),
-          ).marginOnly(left: _kCardLeftMargin, top: 15),
+          child: Builder(builder: (context) {
+            return Card(
+              elevation: 0,
+              color: Theme.of(context).cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(MyTheme.radiusLg),
+                side: BorderSide(
+                    color: MyTheme.color(context).border ?? MyTheme.border),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                          child: Text(
+                        translate(title),
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: _kTitleFontSize,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )),
+                      ...?title_suffix
+                    ],
+                  ).marginOnly(left: _kContentHMargin, top: 14, bottom: 8),
+                  ...children.map(
+                      (e) => e.marginOnly(top: 4, right: _kContentHMargin)),
+                ],
+              ).marginOnly(bottom: 12),
+            );
+          }).marginOnly(left: _kCardLeftMargin, top: 12),
         ),
       ),
     ],

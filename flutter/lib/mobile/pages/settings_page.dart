@@ -734,6 +734,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
+      contentPadding: const EdgeInsets.only(top: 8, bottom: 24),
       sections: [
         customClientSection,
         if (!bind.isDisableAccount())
@@ -1275,7 +1276,9 @@ class __DisplayPageState extends State<_DisplayPage> {
         title: Text(translate('Display Settings')),
         centerTitle: true,
       ),
-      body: SettingsList(sections: [
+      body: SettingsList(
+        contentPadding: const EdgeInsets.only(top: 8, bottom: 24),
+        sections: [
         SettingsSection(
           tiles: [
             _getPopupDialogRadioEntry(

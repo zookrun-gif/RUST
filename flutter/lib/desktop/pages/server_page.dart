@@ -672,16 +672,9 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
       margin: EdgeInsets.all(5.0),
       padding: EdgeInsets.all(5.0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        color: Theme.of(context).colorScheme.background,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            spreadRadius: 1,
-            blurRadius: 1,
-            offset: Offset(0, 1.5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(MyTheme.radiusLg),
+        color: Theme.of(context).cardColor,
+        border: Border.all(color: MyTheme.color(context).border ?? MyTheme.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

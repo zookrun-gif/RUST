@@ -155,7 +155,9 @@ class _ConnectionPageState extends State<ConnectionPage> {
         child: Ink(
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.all(Radius.circular(13)),
+            borderRadius: BorderRadius.all(Radius.circular(MyTheme.radiusLg)),
+            border: Border.all(
+                color: MyTheme.color(context).border ?? MyTheme.border),
           ),
           child: Row(
             children: <Widget>[
